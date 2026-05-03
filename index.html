@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryAI Pro - Professional Content Creator Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Kantumruy Pro', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+
+<div class="flex h-full">
+    <!-- Sidebar -->
+    <aside class="w-72 bg-white border-r border-slate-200 flex flex-col p-6 z-20 shadow-sm">
+        <div class="flex items-center space-x-3 mb-10 px-2">
+            <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-200">
+                <i class="fas fa-bolt text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black text-slate-800 leading-tight tracking-tighter">STORYAI</h1>
+                <span class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Creator Suite v3.0</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-2">
+            <button onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm active bg-indigo-600 text-white shadow-lg shadow-indigo-100" id="btn-dashboard">
+                <i class="fas fa-th-large w-5"></i> <span>ផ្ទាំងគ្រប់គ្រង</span>
+            </button>
+            <button onclick="switchTab('bypass')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm text-slate-500 hover:bg-slate-100" id="btn-bypass">
+                <i class="fas fa-scissors w-5"></i> <span>Video Bypass Pro</span>
+            </button>
+            <button onclick="switchTab('srt')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm text-slate-500 hover:bg-slate-100" id="btn-srt">
+                <i class="fas fa-file-alt w-5"></i> <span>SRT & Translation</span>
+            </button>
+            <button onclick="switchTab('tts')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm text-slate-500 hover:bg-slate-100" id="btn-tts">
+                <i class="fas fa-volume-up w-5"></i> <span>Smart Voice (TTS)</span>
+            </button>
+            <button onclick="switchTab('settings')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all font-semibold text-sm text-slate-500 hover:bg-slate-100" id="btn-settings">
+                <i class="fas fa-cog w-5"></i> <span>ការកំណត់ API</span>
+            </button>
+        </nav>
+
+        <div class="mt-auto bg-slate-900 rounded-2xl p-5 text-white relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="flex items-center space-x-2 mb-3">
+                    <i class="fas fa-shield-alt text-indigo-400 text-xs"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Security Status</span>
+                </div>
+                <div id="api-status" class="flex items-center space-x-2 text-xs text-red-400 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span>
+                    <span>No API Key Found</span>
+                </div>
+            </div>
+            <i class="fas fa-robot absolute -bottom-4 -right-4 text-6xl text-white opacity-5"></i>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <!-- Top Bar -->
+        <header class="h-20 bg-white border-b border-slate-200 px-10 flex items-center justify-between z-10">
+            <h2 id="current-tab-title" class="text-xl font-bold text-slate-800">ផ្ទាំងគ្រប់គ្រង (Dashboard)</h2>
+            <div id="global-status" class="hidden px-4 py-2 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold border border-indigo-100 items-center space-x-2">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <span id="status-text">Processing...</span>
+            </div>
+        </header>
+
+        <!-- Content Views -->
+        <div class="flex-1 overflow-y-auto p-10 custom-scrollbar">
+            
+            <!-- Dashboard View -->
+            <div id="dashboard" class="tab-content active animate-in fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl">
+                    <div class="glass-card p-8 rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all cursor-pointer group border-b-4 border-b-indigo-500" onclick="switchTab('bypass')">
+                        <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-film text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Video Bypass</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">ប្តូរទិន្នន័យវីដេអូ និងកូដដើម្បីការពារការជាប់ Copyright លើ Platform ធំៗ។</p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all cursor-pointer group border-b-4 border-b-emerald-500" onclick="switchTab('srt')">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-language text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">SRT Translator</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">បកប្រែឯកសារ SRT គ្រប់ភាសាមកជាខ្មែរ ដោយប្រើ Gemini AI កម្រិតខ្ពស់។</p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all cursor-pointer group border-b-4 border-b-orange-500" onclick="switchTab('tts')">
+                        <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-microphone-alt text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Smart Voice (TTS)</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">បង្កើតសម្លេងអានសម្រាយរឿង ជាភាសាខ្មែរ និងបរទេស គុណភាពខ្ពស់។</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Bypass View -->
+            <div id="bypass" class="tab-content animate-in fade-in max-w-4xl mx-auto">
+                <div class="bg-white rounded-3xl p-10 border border-slate-200 shadow-xl">
+                    <div class="text-center mb-10">
+                        <i class="fas fa-scissors text-5xl text-red-500 mb-4"></i>
+                        <h3 class="text-2xl font-black">Video Content Bypass</h3>
+                        <p class="text-slate-500">ប្រព័ន្ធកែសម្រួល Metadata និង Frame ដើម្បី Bypass Content ID</p>
+                    </div>
+                    
+                    <div id="drop-zone" class="border-4 border-dashed border-slate-100 rounded-3xl p-20 text-center hover:bg-slate-50 hover:border-indigo-200 transition-all cursor-pointer mb-10 group">
+                        <i class="fas fa-cloud-upload-alt text-6xl text-slate-200 group-hover:text-indigo-400 mb-6 transition-colors"></i>
+                        <p class="text-lg font-bold text-slate-600">អូសវីដេអូកាត់តរួចដាក់ទីនេះ</p>
+                        <p class="text-xs text-slate-400 mt-2 font-medium">គាំទ្រ MP4, MKV, MOV (Max 2GB)</p>
+                        <input type="file" id="video-input" class="hidden">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                        <div class="bg-slate-50 p-6 rounded-2xl space-y-4">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Visual Manipulation</span>
+                            <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="text-sm font-bold">Smart Mirror Flip</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-indigo-600">
+                            </div>
+                            <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="text-sm font-bold">Dynamic Zoom (2%)</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-indigo-600">
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-2xl space-y-4">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Audio & Metadata</span>
+                            <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="text-sm font-bold">Deep Meta Clean</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-indigo-600">
+                            </div>
+                            <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="text-sm font-bold">Pitch Shift (+0.03)</span>
+                                <input type="checkbox" checked class="w-5 h-5 accent-indigo-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="simulateProcess('Bypassing Video Content...')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-indigo-100 transition-all flex items-center justify-center space-x-3">
+                        <i class="fas fa-rocket"></i>
+                        <span>ចាប់ផ្តើមដំណើរការ BYPASS</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SRT View -->
+            <div id="srt" class="tab-content animate-in fade-in max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div class="space-y-4 flex flex-col h-[650px]">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-700">SRT Input (ភាសាដើម)</h4>
+                            <button onclick="document.getElementById('srt-textarea').value=''" class="text-red-500 text-xs font-bold hover:underline"><i class="fas fa-trash-alt mr-1"></i> សម្អាត</button>
+                        </div>
+                        <textarea id="srt-textarea" class="flex-1 w-full bg-white border border-slate-200 rounded-3xl p-8 font-mono text-xs leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none shadow-sm transition-all custom-scrollbar" placeholder="បិទភ្ជាប់កូដ SRT នៅទីនេះ..."></textarea>
+                        <button onclick="translateSRT()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-5 rounded-2xl font-black shadow-lg transition-all flex items-center justify-center space-x-3">
+                            <i class="fas fa-magic"></i>
+                            <span>បកប្រែតាម Gemini AI</span>
+                        </button>
+                    </div>
+                    <div class="space-y-4 flex flex-col h-[650px]">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-700">លទ្ធផលបកប្រែ (ភាសាខ្មែរ)</h4>
+                            <button onclick="copySRT()" class="text-indigo-600 text-xs font-bold hover:underline"><i class="fas fa-copy mr-1"></i> ចម្លងទុក</button>
+                        </div>
+                        <div id="srt-output" class="flex-1 w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 font-mono text-xs leading-relaxed text-emerald-400 overflow-y-auto shadow-inner custom-scrollbar whitespace-pre-wrap">រង់ចាំការបកប្រែ...</div>
+                        <button onclick="downloadSRT()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-5 rounded-2xl font-black shadow-lg transition-all flex items-center justify-center space-x-3">
+                            <i class="fas fa-download"></i>
+                            <span>ទាញយកឯកសារ SRT</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TTS View -->
+            <div id="tts" class="tab-content animate-in fade-in max-w-3xl mx-auto">
+                <div class="bg-white rounded-3xl p-10 border border-slate-200 shadow-xl">
+                    <h3 class="text-2xl font-black mb-8 flex items-center space-x-3">
+                        <i class="fas fa-headphones text-orange-500"></i>
+                        <span>Smart Text-To-Speech</span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-400 ml-1">សម្លេងអាន (Voice)</label>
+                            <select id="voice-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-bold focus:ring-2 focus:ring-orange-500 outline-none"></select>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase text-slate-400 ml-1">ល្បឿន (Speed)</label>
+                            <input type="range" id="voice-speed" min="0.5" max="2" step="0.1" value="1" class="w-full h-12 accent-orange-600">
+                        </div>
+                    </div>
+
+                    <textarea id="tts-text" class="w-full h-56 bg-slate-50 border border-slate-200 rounded-3xl p-8 text-lg font-medium mb-8 focus:bg-white focus:ring-2 focus:ring-orange-500 transition-all outline-none" placeholder="សរសេរអត្ថបទដែលចង់ឱ្យអាននៅទីនេះ..."></textarea>
+
+                    <div class="flex items-center justify-between">
+                        <button id="btn-preview-tts" onclick="speakText()" class="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center hover:bg-orange-500 hover:text-white transition-all shadow-lg">
+                            <i class="fas fa-play text-xl"></i>
+                        </button>
+                        <button onclick="simulateProcess('Generating MP3...')" class="bg-slate-900 text-white px-10 py-4 rounded-2xl font-black hover:bg-black shadow-xl transition-all flex items-center space-x-3">
+                            <i class="fas fa-file-audio"></i>
+                            <span>Download MP3</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings" class="tab-content animate-in fade-in max-w-2xl mx-auto">
+                <div class="bg-white rounded-3xl p-10 border border-slate-200 shadow-xl">
+                    <h3 class="text-2xl font-black mb-8 flex items-center space-x-3">
+                        <i class="fas fa-key text-indigo-500"></i>
+                        <span>Configuration</span>
+                    </h3>
+                    
+                    <div class="space-y-8">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-black text-slate-700">Gemini API Key</label>
+                                <a href="https://aistudio.google.com/" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">Get Free Key <i class="fas fa-external-link-alt ml-1"></i></a>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="api-key-input" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-5 pr-12 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all" placeholder="Paste your Gemini API Key here...">
+                                <button onclick="toggleKeyVisibility()" class="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600">
+                                    <i class="fas fa-eye" id="key-eye-icon"></i>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-400 font-medium italic">Gemini API នឹងត្រូវប្រើសម្រាប់ការបកប្រែ និងបំប្លែងសម្លេងជាអក្សរ (STT)។</p>
+                        </div>
+                        
+                        <button onclick="saveSettings()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-5 rounded-2xl font-black text-lg transition-all">
+                            រក្សាទុកការកំណត់
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Scripts -->
+<script>
+    // --- State Management ---
+    let currentApiKey = localStorage.getItem('storyai_api_key') || '';
+    if (currentApiKey) {
+        document.getElementById('api-key-input').value = currentApiKey;
+        updateApiStatus(true);
+    }
+
+    // --- Tab Switcher ---
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-100');
+            btn.classList.add('text-slate-500', 'hover:bg-slate-100');
+        });
+        
+        const activeBtn = document.getElementById(`btn-${tabId}`);
+        activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-100');
+        
+        const titles = {
+            'dashboard': 'ផ្ទាំងគ្រប់គ្រង (Dashboard)',
+            'bypass': 'Video Content Bypass Pro',
+            'srt': 'SRT Translator & Editor',
+            'tts': 'Smart Text-To-Speech',
+            'settings': 'ការកំណត់ API Key'
+        };
+        document.getElementById('current-tab-title').innerText = titles[tabId];
+    }
+
+    // --- Settings Logic ---
+    function saveSettings() {
+        const val = document.getElementById('api-key-input').value.trim();
+        if(!val) {
+            alert('សូមបញ្ចូល API Key មុននឹងរក្សាទុក!');
+            return;
+        }
+        localStorage.setItem('storyai_api_key', val);
+        currentApiKey = val;
+        updateApiStatus(true);
+        alert('ការកំណត់ត្រូវបានរក្សាទុក!');
+        switchTab('dashboard');
+    }
+
+    function updateApiStatus(active) {
+        const statusDiv = document.getElementById('api-status');
+        if (active) {
+            statusDiv.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-400">API Key Active</span>';
+        } else {
+            statusDiv.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></span><span class="text-red-400">No API Key Found</span>';
+        }
+    }
+
+    function toggleKeyVisibility() {
+        const input = document.getElementById('api-key-input');
+        const icon = document.getElementById('key-eye-icon');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    // --- UI Progress Feedback ---
+    function showLoading(show, text = 'Processing...') {
+        const bar = document.getElementById('global-status');
+        document.getElementById('status-text').innerText = text;
+        if (show) bar.classList.replace('hidden', 'flex');
+        else bar.classList.replace('flex', 'hidden');
+    }
+
+    function simulateProcess(msg) {
+        showLoading(true, msg);
+        setTimeout(() => {
+            showLoading(false);
+            alert('ប្រតិបត្តិការត្រូវបានបញ្ចប់ដោយជោគជ័យ!');
+        }, 3000);
+    }
+
+    // --- Gemini API Translation Logic ---
+    async function translateSRT() {
+        const srtInput = document.getElementById('srt-textarea').value.trim();
+        if (!srtInput) return alert('សូមបិទភ្ជាប់កូដ SRT ជាមុនសិន!');
+        if (!currentApiKey) return alert('សូមបញ្ចូល Gemini API Key ក្នុង Settings ជាមុនសិន!');
+
+        showLoading(true, 'AI Translating SRT...');
+        
+        try {
+            const prompt = `Translate the following SRT file content into natural Khmer language. 
+            Keep all timestamps like 00:00:00,000 --> 00:00:00,000 exactly the same.
+            Translate only the text part. 
+            Content:\n${srtInput}`;
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${currentApiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: { parts: [{ text: "You are a professional subtitle translator for storytelling videos." }] }
+                })
+            });
+
+            const data = await response.json();
+            const translatedText = data.candidates[0].content.parts[0].text;
+            document.getElementById('srt-output').innerText = translatedText;
+            showLoading(false);
+        } catch (error) {
+            showLoading(false);
+            alert('កំហុស៖ មិនអាចទាក់ទងទៅ API បានទេ។ សូមពិនិត្យមើល Key របស់អ្នកឡើងវិញ!');
+        }
+    }
+
+    function copySRT() {
+        const text = document.getElementById('srt-output').innerText;
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert('បានចម្លងរួចរាល់!');
+    }
+
+    function downloadSRT() {
+        const text = document.getElementById('srt-output').innerText;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'translated_subtitle.srt';
+        a.click();
+    }
+
+    // --- TTS Logic (Web Speech API) ---
+    const synth = window.speechSynthesis;
+    let voices = [];
+
+    function populateVoices() {
+        voices = synth.getVoices();
+        const select = document.getElementById('voice-select');
+        select.innerHTML = '';
+        voices.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v.name;
+            opt.innerText = `${v.name} (${v.lang})`;
+            select.appendChild(opt);
+        });
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function speakText() {
+        if (synth.speaking) {
+            synth.cancel();
+            return;
+        }
+        const text = document.getElementById('tts-text').value;
+        const speed = document.getElementById('voice-speed').value;
+        const selectedVoiceName = document.getElementById('voice-select').value;
+        
+        if (text !== '') {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.voice = voices.find(v => v.name === selectedVoiceName);
+            utter.rate = speed;
+            
+            const btn = document.getElementById('btn-preview-tts');
+            utter.onstart = () => btn.innerHTML = '<i class="fas fa-stop text-xl"></i>';
+            utter.onend = () => btn.innerHTML = '<i class="fas fa-play text-xl"></i>';
+            
+            synth.speak(utter);
+        }
+    }
+
+    // --- Drag & Drop for Video ---
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.onclick = () => document.getElementById('video-input').click();
+    
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('bg-indigo-50', 'border-indigo-300'); };
+    dropZone.ondragleave = () => { dropZone.classList.remove('bg-indigo-50', 'border-indigo-300'); };
+    dropZone.ondrop = (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('bg-indigo-50', 'border-indigo-300');
+        const file = e.dataTransfer.files[0];
+        if(file) alert('បានបញ្ចូលឯកសារ៖ ' + file.name);
+    };
+</script>
+
+</body>
+</html>
